@@ -14,8 +14,6 @@ pip install -r requirements.txt
 pip install -e .
 ```
 
-Configure submission identifier in `configs/default.yaml` under `submission.identifier`.
-
 ## Required Run Order
 
 1. `notebooks/smart_llm_supervisor.ipynb` if you need to regenerate the processed benchmark artifacts.
@@ -62,7 +60,7 @@ Outputs:
 
 ### `notebooks/student_pipeline.ipynb`
 
-Lightweight logistic-regression student (kept intentionally simple and local-friendly).
+Lightweight logistic-regression student.
 
 - Loads CLIP model and shared prompt set
 - Downloads WIT shard 0 from Hugging Face if it is missing locally
