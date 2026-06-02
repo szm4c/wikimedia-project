@@ -1,0 +1,77 @@
+seed: 42
+
+paths:
+  test_set_url: https://home.ipipan.waw.pl/sj/AdvML/Wikimedia_project/test_set.tgz
+  test_archive: data/raw/test_set.tgz
+  test_extract_dir: data/raw/test_set
+  test_images_dir: data/raw/test_set
+  debug_output: reports/debug_predictions.csv
+  student_model_output: reports/student_model.joblib
+  student_training_data_output: reports/student_training_data.csv
+  teacher_metrics_output: reports/teacher_metrics.json
+  teacher_disagreements_output: reports/teacher_disagreements.csv
+  teacher_pseudo_labels_output: reports/teacher_pseudo_labels.csv
+  validation_pool_input: data/interim/wit_candidate_pool.parquet
+  validation_dataset: data/processed/validation_benchmark.csv
+  validation_dataset_final: data/processed/validation_benchmark_final_v1.csv
+  validation_exclude_ids: data/interim/exclude_ids.csv
+  teacher_validation_predictions: reports/teacher_validation_predictions.csv
+  student_validation_predictions: reports/student_validation_predictions.csv
+  validation_metrics_output: reports/validation_metrics.json
+  validation_disagreements_output: reports/validation_disagreements.csv
+  predictions_output: reports/test_predictions.csv
+  submission_output: reports/submission.txt
+
+training:
+  model_type: logistic_regression
+  valid_size: 0.2
+  max_iter: 1000
+  class_weight: balanced
+
+columns:
+  image_id: image_id
+  label: label
+
+submission:
+  identifier: my_identifier
+
+baseline:
+  model_name: openai/clip-vit-base-patch32
+  threshold: 0.5
+  outdoor_prompts:
+    - a photo taken outside
+    - an outdoor scene
+    - a landscape photo
+    - a photo of nature outdoors
+    - a city street outdoors
+  non_outdoor_prompts:
+    - a photo taken indoors
+    - an indoor scene
+    - a product photo
+    - an object on a table
+    - a diagram, screenshot, document, or artwork
+
+validation:
+  sample_size: 300
+  image_id_col: image_id
+  image_path_col: image_path
+  caption_col: caption
+  reference_label_col: final_label
+
+smart_supervisor:
+  provider: openai
+  api_env_var: OPENAI_WB
+  model_name: gpt-4.1-mini
+  prompt_version: v1
+  temperature: 0.0
+  max_retries: 3
+  request_timeout_seconds: 60
+  max_images_pilot: 40
+  max_images_main: 300
+  checkpoint_every: 20
+  teacher_accept_threshold: 0.85
+  paths:
+    interim_predictions: data/interim/supervisor_openai_predictions.csv
+    teacher_output: data/interim/supervisor_openai_predictions.csv
+    parse_failures: data/interim/supervisor_parse_failures.csv
+    final_benchmark_v1: data/processed/validation_benchmark_final_v1.csv
